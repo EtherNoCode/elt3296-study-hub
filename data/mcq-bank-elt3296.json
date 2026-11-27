@@ -35,7 +35,7 @@
   },
   {
     "id": "MCQ-003",
-    "chapter": 1,
+    "chapter": 3,
     "topicId": "3-1",
     "tag": "real-exam",
     "type": "concept",
@@ -48,7 +48,11 @@
       "Các lệnh máy nhị phân mà bộ xử lý trực tiếp thực thi."
     ],
     "answer": 2,
-    "explain": "Phân đoạn BSS (Block Started by Symbol) chứa các biến toàn cục và biến static chưa khởi tạo (hoặc khởi tạo bằng 0) — nhân Linux tự khởi tạo về 0 khi nạp chương trình. Heap lưu cấp phát động (malloc), Stack lưu biến cục bộ, còn Text lưu mã máy."
+    "explain": "Phân đoạn BSS (Block Started by Symbol) chứa các biến toàn cục và biến static chưa khởi tạo (hoặc khởi tạo bằng 0) — nhân Linux tự khởi tạo về 0 khi nạp chương trình. Heap lưu cấp phát động (malloc), Stack lưu biến cục bộ, còn Text lưu mã máy.",
+    "relatedTopics": [
+      "1-5",
+      "3-1"
+    ]
   },
   {
     "id": "MCQ-004",
@@ -750,7 +754,11 @@
       "open(path, O_RDWR)"
     ],
     "answer": 0,
-    "explain": "`O_WRONLY` mở để ghi, `O_CREAT` tạo tệp mới nếu chưa tồn tại (bắt buộc truyền tham số thứ 3 là quyền như `0644`), và `O_TRUNC` cắt cụt tệp về 0 byte nếu đã tồn tại."
+    "explain": "`O_WRONLY` mở để ghi, `O_CREAT` tạo tệp mới nếu chưa tồn tại (bắt buộc truyền tham số thứ 3 là quyền như `0644`), và `O_TRUNC` cắt cụt tệp về 0 byte nếu đã tồn tại.",
+    "relatedTopics": [
+      "1-2",
+      "2-4"
+    ]
   },
   {
     "id": "MCQ-045",
@@ -903,7 +911,11 @@
       "Vì hệ thống tệp Linux cấm tiến trình con truy cập thư mục cha"
     ],
     "answer": 0,
-    "explain": "Thư mục làm việc hiện tại (CWD) là thuộc tính riêng trong PCB của từng tiến trình. Tiến trình con đổi CWD của nó không hề ảnh hưởng tới tiến trình Shell cha."
+    "explain": "Thư mục làm việc hiện tại (CWD) là thuộc tính riêng trong PCB của từng tiến trình. Tiến trình con đổi CWD của nó không hề ảnh hưởng tới tiến trình Shell cha.",
+    "relatedTopics": [
+      "1-1",
+      "2-8"
+    ]
   },
   {
     "id": "MCQ-054",
@@ -1178,7 +1190,11 @@
       "Trả về `0` (EOF) ngay lập tức"
     ],
     "answer": 0,
-    "explain": "Khác với biến RAM (tách riêng), khi `fd` được mở TRƯỚC `fork()`, bảng FD của cha và con cùng trỏ tới một Open File Table Entry duy nhất trong kernel nên **chia sẻ chung con trỏ file offset**!"
+    "explain": "Khác với biến RAM (tách riêng), khi `fd` được mở TRƯỚC `fork()`, bảng FD của cha và con cùng trỏ tới một Open File Table Entry duy nhất trong kernel nên **chia sẻ chung con trỏ file offset**!",
+    "relatedTopics": [
+      "2-4",
+      "3-3"
+    ]
   },
   {
     "id": "MCQ-070",
@@ -1455,7 +1471,7 @@
   {
     "id": "MCQ-086",
     "chapter": 3,
-    "topicId": "3-4",
+    "topicId": "3-6",
     "tag": "extended",
     "type": "concept",
     "source": "Chương 3 · Mô hình Shell (Lab 3 Bài 4)",
@@ -1467,7 +1483,11 @@
       "Vì Shell không được phép sử dụng `STDOUT_FILENO`"
     ],
     "answer": 0,
-    "explain": "Shell cha cần sống mãi trong vòng lặp đọc lệnh kế tiếp, nên nó `fork()` tạo con để con hy sinh bản thân cho `exec()`, còn cha gọi `waitpid()` chờ con hoàn thành rồi in dấu nhắc tiếp."
+    "explain": "Shell cha cần sống mãi trong vòng lặp đọc lệnh kế tiếp, nên nó `fork()` tạo con để con hy sinh bản thân cho `exec()`, còn cha gọi `waitpid()` chờ con hoàn thành rồi in dấu nhắc tiếp.",
+    "relatedTopics": [
+      "3-4",
+      "3-6"
+    ]
   },
   {
     "id": "MCQ-087",
@@ -1835,7 +1855,7 @@
     "tag": "extended",
     "type": "concept",
     "source": "Chương 4 · Bẫy Deadlock khi gọi đệ quy hoặc join đang giữ Mutex",
-    "question": "Trong bài `CR-41` (Fibonacci Memoization + 2 luồng) hoặc `CR-47` (LCS Memoization + 2 luồng), điều gì xảy ra nếu luồng giữ khóa `pthread_mutex_lock(&mtx)` trong lúc gọi đệ quy hoặc trong lúc gọi `pthread_join()` chờ luồng con?",
+    "question": "Trong bài toán đệ quy Memoization đa luồng (như Fibonacci hoặc LCS dùng 2 luồng), điều gì xảy ra nếu luồng giữ khóa `pthread_mutex_lock(&mtx)` trong lúc gọi đệ quy hoặc trong lúc gọi `pthread_join()` chờ luồng con?",
     "options": [
       "Deadlock (tự khóa chết): chính nó hoặc luồng con lại gọi `pthread_mutex_lock(&mtx)` trên cùng mutex đang bị giữ không bao giờ được mở",
       "Chương trình chạy nhanh gấp đôi",
@@ -2353,7 +2373,11 @@
       "Vì các luồng luôn chạy nối tiếp nhau"
     ],
     "answer": 0,
-    "explain": "Data race chỉ xảy ra khi có ít nhất 1 thao tác GHI đồng thời với thao tác đọc/ghi khác trên CÙNG ô nhớ. Đọc đồng thời `A, B` và ghi vào các vùng tách rời của `C` là 100% an toàn không cần khóa."
+    "explain": "Data race chỉ xảy ra khi có ít nhất 1 thao tác GHI đồng thời với thao tác đọc/ghi khác trên CÙNG ô nhớ. Đọc đồng thời `A, B` và ghi vào các vùng tách rời của `C` là 100% an toàn không cần khóa.",
+    "relatedTopics": [
+      "4-7",
+      "6-1"
+    ]
   },
   {
     "id": "MCQ-139",
@@ -2421,7 +2445,11 @@
       "Phần tử `pivot` làm rào cản phần cứng ngăn hai lõi CPU gặp nhau"
     ],
     "answer": 0,
-    "explain": "Phân hoạch chia mảng thành 2 tập chỉ số rời nhau `[L..p-1]` và `[p+1..R]`, thỏa mãn hoàn hảo điều kiện độc lập dữ liệu của mô hình Chia để trị song song."
+    "explain": "Phân hoạch chia mảng thành 2 tập chỉ số rời nhau `[L..p-1]` và `[p+1..R]`, thỏa mãn hoàn hảo điều kiện độc lập dữ liệu của mô hình Chia để trị song song.",
+    "relatedTopics": [
+      "4-3",
+      "6-7"
+    ]
   },
   {
     "id": "MCQ-143",
@@ -2506,7 +2534,11 @@
       "Dùng `close(arg)` để giải phóng"
     ],
     "answer": 0,
-    "explain": "Nếu gọi `pthread_join()` ngay trong cùng hàm trước khi return (như mẫu đơn giản của `CR-31`), truyền `&left_arg` nằm trên stack của cha là gọn nhất và không cần `malloc/free`! Nếu dùng `malloc` thì bắt buộc `free` sau khi dùng xong."
+    "explain": "Nếu gọi `pthread_join()` ngay trong cùng hàm trước khi return (như mẫu đơn giản của `CR-31`), truyền `&left_arg` nằm trên stack của cha là gọn nhất và không cần `malloc/free`! Nếu dùng `malloc` thì bắt buộc `free` sau khi dùng xong.",
+    "relatedTopics": [
+      "4-3",
+      "6-7"
+    ]
   },
   {
     "id": "MCQ-148",
@@ -2650,7 +2682,7 @@
     "topicId": "7-6",
     "tag": "extended",
     "type": "concept",
-    "source": "Chương 7 · Giới hạn kiểu long long cho Fibonacci (CR-41)",
+    "source": "Chương 7 · Giới hạn kiểu long long cho Fibonacci",
     "question": "Số Fibonacci thứ $n$ lớn nhất vẫn lưu vừa không tràn trong kiểu `long long` có dấu 64-bit (giá trị tối đa $\\approx 9.22 \\times 10^{18}$) là tại $n$ bằng bao nhiêu?",
     "options": [
       "$n = 92$ ($F(92) = 7540113804746346429$)",
@@ -2659,7 +2691,7 @@
       "$n = 100$"
     ],
     "answer": 0,
-    "explain": "$F(92) \\approx 7.54 \\times 10^{18} < 2^{63} - 1$, còn $F(93) \\approx 1.22 \\times 10^{19}$ đã vượt `LLONG_MAX`. Đó là lý do ràng buộc của `CR-41` là `0 <= n <= 92`."
+    "explain": "$F(92) \\approx 7.54 \\times 10^{18} < 2^{63} - 1$, còn $F(93) \\approx 1.22 \\times 10^{19}$ đã vượt `LLONG_MAX`. Đó là lý do bài toán Fibonacci 64-bit chỉ tính an toàn trong phạm vi `0 <= n <= 92`."
   },
   {
     "id": "MCQ-157",
@@ -2803,8 +2835,8 @@
     "topicId": "7-11",
     "tag": "extended",
     "type": "concept",
-    "source": "Chương 7 · Song song hóa 0/1 Knapsack theo tầng trọng lượng (CR-46)",
-    "question": "Trong bài `CR-46` (song song hóa DP 0/1 Knapsack bằng `T` luồng), vì sao ta dùng 2 mảng `dp_prev[0..W]` và `dp_cur[0..W]` tách biệt thay vì sửa tại chỗ trên 1 mảng `dp[]`?",
+    "source": "Chương 7 · Song song hóa 0/1 Knapsack theo tầng trọng lượng",
+    "question": "Khi song song hóa DP 0/1 Knapsack bằng `T` luồng, vì sao ta dùng 2 mảng `dp_prev[0..W]` và `dp_cur[0..W]` tách biệt thay vì sửa tại chỗ trên 1 mảng `dp[]`?",
     "options": [
       "Vì ở hàng `i`, mọi ô `dp_cur[w]` chỉ đọc từ hàng trước `dp_prev[w]` và `dp_prev[w - w_i]` (chỉ đọc) nên cả `W + 1` trạng thái hoàn toàn độc lập để `T` luồng tính song song không race condition",
       "Vì C không cho phép sửa mảng 1 chiều trong đa luồng",
@@ -2812,7 +2844,11 @@
       "Để không cần đồng bộ giữa hàng `i` và hàng `i + 1`"
     ],
     "answer": 0,
-    "explain": "Tách `dp_prev` (read-only) và `dp_cur` (mỗi luồng ghi dải `[L, R]` riêng) triệt tiêu hoàn toàn phụ thuộc bên trong 1 hàng. Xong hàng `i`, đồng bộ (join/barrier) rồi hoán đổi con trỏ `dp_prev ↔ dp_cur` sang vật `i + 1`."
+    "explain": "Tách `dp_prev` (read-only) và `dp_cur` (mỗi luồng ghi dải `[L, R]` riêng) triệt tiêu hoàn toàn phụ thuộc bên trong 1 hàng. Xong hàng `i`, đồng bộ (join/barrier) rồi hoán đổi con trỏ `dp_prev ↔ dp_cur` sang vật `i + 1`.",
+    "relatedTopics": [
+      "5-7",
+      "7-11"
+    ]
   },
   {
     "id": "MCQ-166",

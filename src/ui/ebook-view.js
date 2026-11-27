@@ -2,8 +2,13 @@ import { esc, highlightCodeSnippet, scrollTopInstant } from '../core/dom.js';
 import { renderLatexInElement, formatRichInline } from '../core/latex.js';
 import { CHAPTERS, TOPICS, ORDERED_TOPIC_IDS, BOSSES } from '../../data/book/chapters-data.js';
 import { ALL_CODE_STEPS } from '../../data/book/code-steps-data.js';
-import { TOPIC_TO_SEB_QUESTIONS } from '../../data/code-50/index.js';
-import { getTopicProgress, syncAutoCompletion } from '../core/progress.js';
+import {
+  getTopicProgress,
+  getTopicCodes,
+  getTopicPreviewCodes,
+  getTopicPreviewMcqs,
+  syncAutoCompletion,
+} from '../core/progress.js?v=12';
 
 let readTimerId = null;
 
@@ -184,7 +189,9 @@ export function renderEbookView(state, mcqBank = []) {
   const prevT = topic.prevTopicId ? TOPICS[topic.prevTopicId] : null;
   const nextT = topic.nextTopicId ? TOPICS[topic.nextTopicId] : null;
   const tProg = getTopicProgress(state, topic.id, mcqBank);
-  const sebLinked = TOPIC_TO_SEB_QUESTIONS[topic.id] || [];
+  const sebRequired = getTopicCodes(topic.id);
+  const sebPreview = getTopicPreviewCodes(topic.id);
+  const mcqPreview = getTopicPreviewMcqs(mcqBank, topic.id);
 
   return `
     ${toolbar}
@@ -265,17 +272,42 @@ export function renderEbookView(state, mcqBank = []) {
                   </button>`
                 : ''
             }
-            <button type="button" class="link-chip" data-jump-mcq-ch="${esc(topic.chapterId)}">
-              📚 Toàn bộ Trắc nghiệm Chương ${esc(topic.chapterId)} →
-            </button>
-            ${sebLinked
+            ${sebRequired
               .map(
                 (sq) => `<button type="button" class="link-chip" data-jump-code="${esc(sq.id)}">
                   💻 <b>${esc(sq.id)}</b> (${esc(sq.difficulty)}) · ${esc(sq.title)}${state.solvedCodeIds.has(sq.id) ? ' ✓' : ''} →
                 </button>`
               )
               .join('')}
+            <button type="button" class="link-chip" data-jump-mcq-ch="${esc(topic.chapterId)}">
+              📚 Toàn bộ Trắc nghiệm Chương ${esc(topic.chapterId)} →
+            </button>
           </div>
+          ${
+            sebPreview.length > 0 || mcqPreview.length > 0
+              ? `<div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--bd-strong)">
+                  <div style="font-family:var(--font-ui);font-size:12px;font-weight:650;color:var(--mut);margin-bottom:6px">
+                    💡 Ví dụ áp dụng kiến thức mục này ở các bài sâu hơn (chưa yêu cầu hoàn thành tại Mục ${esc(topic.code)}):
+                  </div>
+                  <div class="chip-wrap">
+                    ${sebPreview
+                      .map(
+                        (sq) => `<button type="button" class="link-chip" style="opacity:0.88" data-jump-code="${esc(sq.id)}" title="Sẽ yêu cầu hoàn thành sau khi học Mục ${esc(sq.unlockTopicCode)}">
+                          🔗 Ví dụ <b>${esc(sq.id)}</b> (${esc(sq.difficulty)}) · ${esc(sq.title)} <span style="color:var(--mut);font-size:11.6px">(yêu cầu ở Mục ${esc(sq.unlockTopicCode)})</span> →
+                        </button>`
+                      )
+                      .join('')}
+                    ${mcqPreview
+                      .map(
+                        (mq) => `<button type="button" class="link-chip" style="opacity:0.88" data-jump-mcq-id="${esc(mq.id)}" data-jump-mcq-ch="${esc(mq.chapter)}" title="Sẽ tính hoàn thành ở Mục ${esc(mq.unlockTopicCode)}">
+                          🔗 Ví dụ <b>${esc(mq.id)}</b> · ${esc(mq.question.slice(0, 48))}… <span style="color:var(--mut);font-size:11.6px">(tính ở Mục ${esc(mq.unlockTopicCode)})</span> →
+                        </button>`
+                      )
+                      .join('')}
+                  </div>
+                </div>`
+              : ''
+          }
         </section>
 
         <footer class="sheet-footer">
@@ -290,7 +322,7 @@ export function renderEbookView(state, mcqBank = []) {
   `;
 }
 
-export function bindEbookView(state, mcqBank, persist, rerender, onJumpMcqChapter, onJumpMcqTopic) {
+export function bindEbookView(state, mcqBank, persist, rerender, onJumpMcqChapter, onJumpMcqTopic, onJumpMcqById) {
   clearBookReadTimer();
   const sheet = document.getElementById('bookSheetEl');
   if (sheet) renderLatexInElement(sheet);
@@ -364,6 +396,16 @@ export function bindEbookView(state, mcqBank, persist, rerender, onJumpMcqChapte
         syncAutoCompletion(state, mcqBank);
       }
       onJumpMcqTopic(b.dataset.jumpMcqTopic, Number(b.dataset.jumpMcqCh));
+    });
+  });
+
+  document.querySelectorAll('[data-jump-mcq-id]').forEach((b) => {
+    b.addEventListener('click', () => {
+      if (state.bookSubKind === 'topic' && state.topicId) {
+        state.readTopics.add(state.topicId);
+        syncAutoCompletion(state, mcqBank);
+      }
+      if (onJumpMcqById) onJumpMcqById(b.dataset.jumpMcqId, Number(b.dataset.jumpMcqCh));
     });
   });
 

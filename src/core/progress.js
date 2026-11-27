@@ -1,30 +1,74 @@
-import { CHAPTERS, TOPICS } from '../../data/book/chapters-data.js';
-import { OFFICIAL_SEB_50, TOPIC_TO_SEB_QUESTIONS } from '../../data/code-50/index.js';
+import { CHAPTERS, TOPICS, ORDERED_TOPIC_IDS } from '../../data/book/chapters-data.js';
+import { OFFICIAL_SEB_50 } from '../../data/code-50/index.js';
 
-// Map each book chapter to its primary coding problem part (CR-01..CR-40)
-export const CHAPTER_TO_CODE_PART = {
-  '1': null,
-  '2': 'File',
-  '3': 'Process',
-  '4': 'Thread',
-  '5': 'Song song',
-  '6': 'Song song',
-  '7': 'Quy hoạch động',
-};
+const TOPIC_ORDER = {};
+ORDERED_TOPIC_IDS.forEach((id, idx) => {
+  TOPIC_ORDER[id] = idx;
+});
+
+// Each CR-01..40 is REQUIRED only at its DEEPEST prerequisite topic (highest order in ORDERED_TOPIC_IDS).
+// Earlier prerequisite topics display it as a forward-looking "example preview" without blocking completion.
+export const TOPIC_REQUIRED_SEB_QUESTIONS = {};
+export const TOPIC_PREVIEW_SEB_QUESTIONS = {};
+export const CR_UNLOCK_TOPIC = {};
+
+for (const q of OFFICIAL_SEB_50) {
+  const rts = (q.relatedTopics || []).map((rt) => rt.id).filter((id) => id in TOPIC_ORDER);
+  if (!rts.length) continue;
+  const sorted = [...new Set(rts)].sort((a, b) => TOPIC_ORDER[a] - TOPIC_ORDER[b]);
+  const unlockTopicId = sorted[sorted.length - 1];
+  const unlockTopic = TOPICS[unlockTopicId];
+  CR_UNLOCK_TOPIC[q.id] = {
+    id: unlockTopicId,
+    code: unlockTopic?.code || unlockTopicId.replace('-', '.'),
+    title: unlockTopic?.title || '',
+  };
+
+  const entry = {
+    id: q.id,
+    num: q.num,
+    title: q.title,
+    difficulty: q.difficulty,
+    part: q.part,
+    unlockTopicId,
+    unlockTopicCode: unlockTopic?.code || unlockTopicId.replace('-', '.'),
+  };
+
+  if (!TOPIC_REQUIRED_SEB_QUESTIONS[unlockTopicId]) TOPIC_REQUIRED_SEB_QUESTIONS[unlockTopicId] = [];
+  TOPIC_REQUIRED_SEB_QUESTIONS[unlockTopicId].push(entry);
+
+  for (const earlierId of sorted.slice(0, -1)) {
+    if (!TOPIC_PREVIEW_SEB_QUESTIONS[earlierId]) TOPIC_PREVIEW_SEB_QUESTIONS[earlierId] = [];
+    TOPIC_PREVIEW_SEB_QUESTIONS[earlierId].push(entry);
+  }
+}
 
 export function getTopicMcqs(mcqBank, topicId) {
   return mcqBank.filter((m) => m.topicId === topicId);
 }
 
+export function getTopicPreviewMcqs(mcqBank, topicId) {
+  return mcqBank
+    .filter((m) => Array.isArray(m.relatedTopics) && m.relatedTopics.includes(topicId) && m.topicId !== topicId)
+    .map((m) => ({
+      ...m,
+      unlockTopicCode: TOPICS[m.topicId]?.code || String(m.topicId || '').replace('-', '.'),
+    }));
+}
+
 export function getTopicCodes(topicId) {
-  return TOPIC_TO_SEB_QUESTIONS[topicId] || [];
+  return TOPIC_REQUIRED_SEB_QUESTIONS[topicId] || [];
+}
+
+export function getTopicPreviewCodes(topicId) {
+  return TOPIC_PREVIEW_SEB_QUESTIONS[topicId] || [];
 }
 
 /**
  * Compute completion status for a single book topic:
  * - theoryDone: user has read/marked the lesson page
- * - mcqOk: all MCQs mapped to this topic are in mcqMasteredIds (or 0 MCQs exist)
- * - codeOk: all CR-01..40 mapped to this topic are in solvedCodeIds (or 0 CRs exist)
+ * - mcqOk: all MCQs whose deepest topic is topicId are in mcqMasteredIds
+ * - codeOk: all CR-01..40 whose deepest topic is topicId are in solvedCodeIds
  * - completed: theoryDone && mcqOk && codeOk
  */
 export function getTopicProgress(state, topicId, mcqBank) {
@@ -54,23 +98,23 @@ export function getTopicProgress(state, topicId, mcqBank) {
 /**
  * Compute completion status for an entire chapter:
  * - All topics in chapter have theoryDone
- * - All MCQs in chapter are mastered
- * - All coding problems for chapter's part (if any) are solved
+ * - All MCQs belonging to topics in this chapter are mastered
+ * - All CRs whose deepest topic is in this chapter are solved
  */
 export function getChapterProgress(state, chapter, mcqBank) {
   const chId = String(chapter.id);
   const topics = chapter.topics || [];
+  const topicIds = new Set(topics.map((t) => t.id));
   const topicProgs = topics.map((t) => getTopicProgress(state, t.id, mcqBank));
   const theoryCount = topicProgs.filter((p) => p.theoryDone).length;
   const topicsCompleted = topicProgs.filter((p) => p.completed).length;
 
-  const chMcqs = mcqBank.filter((m) => String(m.chapter) === chId);
+  const chMcqs = mcqBank.filter((m) => topicIds.has(m.topicId));
   const chMcqDone = chMcqs.filter((m) => state.mcqMasteredIds.has(m.id)).length;
   const mcqOk = chMcqs.length === 0 || chMcqDone === chMcqs.length;
 
-  const part = CHAPTER_TO_CODE_PART[chId];
-  const chCodes = part ? OFFICIAL_SEB_50.filter((q) => q.part === part) : [];
-  const chCodeDone = chCodes.filter((q) => state.solvedCodeIds.has(q.id)).length;
+  const chCodes = topics.flatMap((t) => getTopicCodes(t.id));
+  const chCodeDone = chCodes.filter((c) => state.solvedCodeIds.has(c.id)).length;
   const codeOk = chCodes.length === 0 || chCodeDone === chCodes.length;
 
   const allTheoryDone = topics.length > 0 && theoryCount === topics.length;
@@ -101,10 +145,6 @@ export function getPartProgress(state, partId) {
   };
 }
 
-/**
- * Automatically sync state.bookmarked with auto-completed topics so legacy counters
- * stay accurate, and return any newly completed topic/chapter titles for toast notice.
- */
 export function syncAutoCompletion(state, mcqBank) {
   const newlyCompletedTopics = [];
   for (const tId of Object.keys(TOPICS)) {

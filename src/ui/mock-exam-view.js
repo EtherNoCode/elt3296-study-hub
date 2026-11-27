@@ -4,7 +4,7 @@ import { attachIdeEditor } from '../core/code-editor-ide.js?v=9';
 import { OFFICIAL_SEB_50, gradeSubmission } from '../../data/code-50/index.js?v=11';
 import { REAL_TEST_CASES } from '../../data/code-50/test-cases.js?v=11';
 import { runRealTestSuite } from '../core/c-runner.js?v=11';
-import { syncAutoCompletion } from '../core/progress.js';
+import { syncAutoCompletion } from '../core/progress.js?v=12';
 
 const CH_NAMES = {
   1: 'Ch.1 Linux & Shell',

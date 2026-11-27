@@ -1,6 +1,6 @@
 import { esc, formatInlineCode, highlightCodeSnippet, shuffleArray, scrollTopInstant } from '../core/dom.js';
 import { renderLatexInElement } from '../core/latex.js';
-import { syncAutoCompletion } from '../core/progress.js';
+import { syncAutoCompletion } from '../core/progress.js?v=12';
 
 const CH_NAMES = {
   1: 'Ch.1 Linux & Shell',

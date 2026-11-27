@@ -4,7 +4,7 @@ import { attachIdeEditor } from '../core/code-editor-ide.js?v=9';
 import { OFFICIAL_SEB_50, SEB_PARTS, gradeSubmission } from '../../data/code-50/index.js?v=11';
 import { REAL_TEST_CASES } from '../../data/code-50/test-cases.js?v=11';
 import { runRealTestSuite } from '../core/c-runner.js?v=11';
-import { getPartProgress, syncAutoCompletion } from '../core/progress.js';
+import { getPartProgress, syncAutoCompletion } from '../core/progress.js?v=12';
 
 const DIFFICULTIES = ['all', 'Dễ', 'Trung bình', 'Khó'];
 

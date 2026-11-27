@@ -1,12 +1,12 @@
 import { createAppState } from './core/state.js?v=5';
 import { scrollTopInstant, esc } from './core/dom.js';
-import { syncAutoCompletion } from './core/progress.js';
+import { syncAutoCompletion } from './core/progress.js?v=12';
 import { CHAPTERS, TOPICS, ORDERED_TOPIC_IDS } from '../data/book/chapters-data.js';
-import { renderTopBar, renderBookSidebar, renderSearchModal } from './ui/shell.js';
-import { renderEbookView, bindEbookView, stepBookPage, clearBookReadTimer } from './ui/ebook-view.js';
-import { renderMcqView, bindMcqView, startMcqForChapter, startMcqForTopic, jumpToMcqById } from './ui/mcq-view.js';
-import { renderCodeView, bindCodeView } from './ui/code-view.js?v=11';
-import { renderMockExamView, bindMockExamView, stopMockExamTimer } from './ui/mock-exam-view.js?v=11';
+import { renderTopBar, renderBookSidebar, renderSearchModal } from './ui/shell.js?v=12';
+import { renderEbookView, bindEbookView, stepBookPage, clearBookReadTimer } from './ui/ebook-view.js?v=12';
+import { renderMcqView, bindMcqView, startMcqForChapter, startMcqForTopic, jumpToMcqById } from './ui/mcq-view.js?v=12';
+import { renderCodeView, bindCodeView } from './ui/code-view.js?v=12';
+import { renderMockExamView, bindMockExamView, stopMockExamTimer } from './ui/mock-exam-view.js?v=12';
 import { renderExtrasView, bindExtrasView } from './ui/extras-view.js';
 
 function isTypingTarget(el) {
@@ -92,6 +92,13 @@ async function boot() {
         },
         (topicId, chNum) => {
           startMcqForTopic(mcqBank, topicId, chNum);
+          state.activeTab = 'mcq';
+          persist();
+          render();
+          scrollTopInstant();
+        },
+        (mcqId, chNum) => {
+          jumpToMcqById(mcqBank, mcqId, chNum);
           state.activeTab = 'mcq';
           persist();
           render();

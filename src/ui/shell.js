@@ -1,7 +1,7 @@
 import { esc } from '../core/dom.js';
 import { CHAPTERS } from '../../data/book/chapters-data.js';
 import { OFFICIAL_SEB_50 } from '../../data/code-50/index.js';
-import { getChapterProgress, getTopicProgress } from '../core/progress.js';
+import { getChapterProgress, getTopicProgress } from '../core/progress.js?v=12';
 
 export function renderTopBar(state, mcqBank = []) {
   const wrongCount = state.wrongMcqIds.size;
