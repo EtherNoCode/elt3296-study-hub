@@ -1,9 +1,9 @@
 import { esc, formatInlineCode, highlightCodeSnippet, shuffleArray, scrollTopInstant } from '../core/dom.js';
 import { renderLatexInElement } from '../core/latex.js';
 import { attachIdeEditor } from '../core/code-editor-ide.js?v=9';
-import { OFFICIAL_SEB_50, gradeSubmission } from '../../data/code-50/index.js?v=7';
-import { REAL_TEST_CASES } from '../../data/code-50/test-cases.js?v=7';
-import { runRealTestSuite } from '../core/c-runner.js?v=7';
+import { OFFICIAL_SEB_50, gradeSubmission } from '../../data/code-50/index.js?v=8';
+import { REAL_TEST_CASES } from '../../data/code-50/test-cases.js?v=8';
+import { runRealTestSuite } from '../core/c-runner.js?v=8';
 import { syncAutoCompletion } from '../core/progress.js';
 
 const CH_NAMES = {
@@ -326,14 +326,12 @@ function renderMockCodeResult(state, exam, q) {
                   <span style="color:#f1f5f9">${r.ok ? '✅' : '❌'} ${esc(r.name)}</span>
                   <span style="font-family:var(--font-mono);color:${r.ok ? '#4cc38a' : '#f06a6a'}">${esc(r.status)}</span>
                 </div>
-                ${
-                  !r.ok
-                    ? `<div class="tc-diff-grid">
-                         <div><div style="font-size:11px;color:#94a3b8">Kỳ vọng</div><div class="tc-diff-box">${esc(r.expected || '(rỗng)')}</div></div>
-                         <div><div style="font-size:11px;color:#94a3b8">Thực tế</div><div class="tc-diff-box">${esc(r.actual || '(không in gì)')}</div></div>
-                       </div>`
-                    : ''
-                }
+                ${r.setupSummary ? `<div style="font-size:11.6px;color:#93c5fd;margin-top:5px">📂 ${esc(r.setupSummary)}</div>` : ''}
+                <div class="tc-io-grid">
+                  <div><div style="font-size:11px;color:#94a3b8">Đầu vào (stdin)</div><div class="tc-diff-box">${esc(r.stdin || '(rỗng)')}</div></div>
+                  <div><div style="font-size:11px;color:#94a3b8">Kỳ vọng</div><div class="tc-diff-box">${esc(r.expected || '(rỗng)')}</div></div>
+                  <div><div style="font-size:11px;color:#94a3b8">Thực tế</div><div class="tc-diff-box">${esc(r.actual || '(không in gì)')}</div></div>
+                </div>
               </div>`
               )
               .join('')}

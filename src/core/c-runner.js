@@ -244,6 +244,30 @@ function signalLabel(sig) {
   return sig ? `SIGNAL ${sig}` : '';
 }
 
+function summarizeSetup(tc) {
+  const parts = [];
+  if (tc.setup?.dirs?.length) parts.push(`Thư mục: ${tc.setup.dirs.join(', ')}`);
+  if (tc.setup?.files?.length) {
+    const fList = tc.setup.files.map((f) => {
+      const len = Array.isArray(f.bytes) ? f.bytes.length : (f.text || '').length;
+      const mode = f.mode ? ` (0${f.mode.toString(8)})` : '';
+      return `${f.path} [${len}B${mode}]`;
+    });
+    parts.push(`Tệp tạo sẵn: ${fList.join(', ')}`);
+  }
+  if (tc.checkFile) {
+    const cLen = Array.isArray(tc.checkFile.bytes) ? tc.checkFile.bytes.length : (tc.checkFile.text || '').length;
+    parts.push(`Kiểm tra tệp: ${tc.checkFile.path} [${cLen}B]`);
+  }
+  return parts.join(' · ');
+}
+
+function previewIo(s, maxLen = 420) {
+  const str = String(s || '');
+  if (str.length <= maxLen) return str;
+  return `${str.slice(0, maxLen)}… (+${str.length - maxLen} ký tự)`;
+}
+
 /**
  * Compile ONCE and run student's C11 code against ALL test cases (Sample + Hidden) in a single HTTP round-trip!
  */
@@ -301,9 +325,10 @@ export async function runRealTestSuite(studentCode, testCases, onProgress) {
       hidden: Boolean(tc.hidden),
       ok,
       status: sigNum === 14 ? 'QUÁ THỜI GIAN' : crashed ? 'RUNTIME ERROR' : ok ? 'PASS' : !stdoutMatch ? 'SAI STDOUT' : 'SAI TỆP ĐÍCH',
-      stdin: tc.stdin,
-      expected,
-      actual,
+      stdin: previewIo(tc.stdin || ''),
+      setupSummary: summarizeSetup(tc),
+      expected: previewIo(expected),
+      actual: previewIo(actual),
       fileFailReason,
       signal: sigText,
       hint: tc.hint || '',

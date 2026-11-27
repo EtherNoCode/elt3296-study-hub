@@ -1,9 +1,9 @@
 import { esc, formatInlineCode, highlightCodeSnippet, scrollTopInstant } from '../core/dom.js';
 import { renderLatexInElement } from '../core/latex.js';
 import { attachIdeEditor } from '../core/code-editor-ide.js?v=9';
-import { OFFICIAL_SEB_50, SEB_PARTS, gradeSubmission } from '../../data/code-50/index.js?v=7';
-import { REAL_TEST_CASES } from '../../data/code-50/test-cases.js?v=7';
-import { runRealTestSuite } from '../core/c-runner.js?v=7';
+import { OFFICIAL_SEB_50, SEB_PARTS, gradeSubmission } from '../../data/code-50/index.js?v=8';
+import { REAL_TEST_CASES } from '../../data/code-50/test-cases.js?v=8';
+import { runRealTestSuite } from '../core/c-runner.js?v=8';
 import { getPartProgress, syncAutoCompletion } from '../core/progress.js';
 
 const DIFFICULTIES = ['all', 'Dễ', 'Trung bình', 'Khó'];
@@ -137,22 +137,23 @@ function renderGradeBox(state, q) {
                   <span style="color:#f1f5f9">${r.ok ? '✅' : '❌'} ${esc(r.name)} ${r.hidden ? '<span style="font-size:11px;color:#94a3b8;font-weight:500">(Ẩn)</span>' : ''}</span>
                   <span style="font-family:var(--font-mono);font-size:11.6px;color:${r.ok ? '#4cc38a' : '#f06a6a'}">${esc(r.status)}${r.signal ? ` (${esc(r.signal)})` : ''}</span>
                 </div>
-                ${
-                  !r.ok
-                    ? `${r.hint ? `<div style="font-size:12.2px;color:#fde68a;margin-top:4px">💡 Gợi ý sửa: ${esc(r.hint)}</div>` : ''}
-                       ${r.fileFailReason ? `<div style="font-size:12.2px;color:#fca5a5;margin-top:4px">📁 Kiểm tra tệp đích: ${esc(r.fileFailReason)}</div>` : ''}
-                       <div class="tc-diff-grid">
-                         <div>
-                           <div style="font-size:11px;color:#94a3b8;margin-bottom:2px">Kỳ vọng (Expected)</div>
-                           <div class="tc-diff-box">${esc(r.expected || '(rỗng)')}</div>
-                         </div>
-                         <div>
-                           <div style="font-size:11px;color:#94a3b8;margin-bottom:2px">Chương trình in ra (Actual)</div>
-                           <div class="tc-diff-box">${esc(r.actual || '(không in gì)')}</div>
-                         </div>
-                       </div>`
-                    : ''
-                }
+                ${!r.ok && r.hint ? `<div style="font-size:12.2px;color:#fde68a;margin-top:4px">💡 Gợi ý sửa: ${esc(r.hint)}</div>` : ''}
+                ${!r.ok && r.fileFailReason ? `<div style="font-size:12.2px;color:#fca5a5;margin-top:4px">📁 Kiểm tra tệp đích: ${esc(r.fileFailReason)}</div>` : ''}
+                ${r.setupSummary ? `<div style="font-size:11.6px;color:#93c5fd;margin-top:5px">📂 ${esc(r.setupSummary)}</div>` : ''}
+                <div class="tc-io-grid">
+                  <div>
+                    <div style="font-size:11px;color:#94a3b8;margin-bottom:2px">Đầu vào (stdin)</div>
+                    <div class="tc-diff-box">${esc(r.stdin || '(rỗng)')}</div>
+                  </div>
+                  <div>
+                    <div style="font-size:11px;color:#94a3b8;margin-bottom:2px">Kỳ vọng (Expected)</div>
+                    <div class="tc-diff-box">${esc(r.expected || '(rỗng)')}</div>
+                  </div>
+                  <div>
+                    <div style="font-size:11px;color:#94a3b8;margin-bottom:2px">Thực tế in ra (Actual)</div>
+                    <div class="tc-diff-box">${esc(r.actual || '(không in gì)')}</div>
+                  </div>
+                </div>
               </div>`
               )
               .join('')}
