@@ -691,7 +691,7 @@ export const REAL_TEST_CASES = {
   ],
   "CR-06": [
     {
-      "name": "Test mẫu (bỏ qua thư mục con sub.txt/)",
+      "name": "Test mẫu (bỏ qua thư mục con sub.txt/ & file bên trong)",
       "hidden": false,
       "setup": {
         "dirs": [
@@ -837,6 +837,10 @@ export const REAL_TEST_CASES = {
               98,
               98
             ]
+          },
+          {
+            "path": "dir06/sub.txt/nested.txt",
+            "text": "SHOULD_IGNORE_NESTED"
           }
         ]
       },
@@ -11123,7 +11127,7 @@ export const REAL_TEST_CASES = {
       }
     },
     {
-      "name": "Test ẩn 1: idx âm & cập nhật lặp cùng bản ghi",
+      "name": "Test ẩn 1: idx âm, idx == N và cập nhật lặp",
       "hidden": true,
       "setup": {
         "files": [
@@ -11150,9 +11154,9 @@ export const REAL_TEST_CASES = {
           }
         ]
       },
-      "stdin": "rec08b.bin 3\n-1 99\n0 15\n0 5\n",
+      "stdin": "rec08b.bin 4\n-1 99\n2 99\n0 15\n0 5\n",
       "expected": "60",
-      "hint": "Nhớ lseek() lại trước write() và bỏ qua idx < 0."
+      "hint": "Nhớ lseek() lại trước write() và bỏ qua cả idx < 0 lẫn idx >= N."
     },
     {
       "name": "Test ẩn 2: Kích thước tệp không chia hết cho 8",
@@ -12543,6 +12547,13 @@ export const REAL_TEST_CASES = {
       "stdin": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\nCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCZDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD\n",
       "expected": "1\nZ",
       "hint": "Tìm đúng duy nhất Z giữa 2 chuỗi dài 101 ký tự."
+    },
+    {
+      "name": "Test ẩn 6: Quy tắc phá hòa CLRS (ABCBDAB vs BDCABA)",
+      "hidden": true,
+      "stdin": "ABCBDAB\nBDCABA\n",
+      "expected": "4\nBDAB",
+      "hint": "Theo quy tắc ưu tiên đi sang trái khi dp[i-1][j] == dp[i][j-1], kết quả là BCAB (độ dài 4)."
     }
   ],
   "CR-39": [
