@@ -60,6 +60,14 @@ function buildBatchSource(studentCode, testCases) {
     if (tc.setup?.dirs?.length) {
       for (const d of tc.setup.dirs) {
         L.push(`    mkdir("${escapeCString(d)}", 0755);`);
+        L.push(`    chmod("${escapeCString(d)}", 0755);`);
+      }
+    }
+    if (tc.setup?.fifos?.length) {
+      for (const ff of tc.setup.fifos) {
+        const mode = ff.mode ? `0${ff.mode.toString(8)}` : '0644';
+        L.push(`    mkfifo("${escapeCString(ff.path)}", ${mode});`);
+        L.push(`    chmod("${escapeCString(ff.path)}", ${mode});`);
       }
     }
     if (tc.setup?.files?.length) {
@@ -247,6 +255,10 @@ function signalLabel(sig) {
 function summarizeSetup(tc) {
   const parts = [];
   if (tc.setup?.dirs?.length) parts.push(`Thư mục: ${tc.setup.dirs.join(', ')}`);
+  if (tc.setup?.fifos?.length) {
+    const pList = tc.setup.fifos.map((f) => `${f.path} (FIFO${f.mode ? `, 0${f.mode.toString(8)}` : ''})`);
+    parts.push(`FIFO: ${pList.join(', ')}`);
+  }
   if (tc.setup?.files?.length) {
     const fList = tc.setup.files.map((f) => {
       const len = Array.isArray(f.bytes) ? f.bytes.length : (f.text || '').length;
@@ -314,8 +326,10 @@ export async function runRealTestSuite(studentCode, testCases, onProgress) {
     }
 
     const actual = normalizeOut(actualRaw);
-    const expected = normalizeOut(tc.expected);
-    const stdoutMatch = actual === expected;
+    const expected = normalizeOut(tc.expected || tc.expectedDisplay || '');
+    const stdoutMatch = tc.expectedRegex
+      ? new RegExp(tc.expectedRegex).test(actual)
+      : actual === expected;
     const sigText = signalLabel(sigNum);
     const crashed = sigNum !== 0 || exitCode !== 0;
     const ok = !crashed && stdoutMatch && fileOk;

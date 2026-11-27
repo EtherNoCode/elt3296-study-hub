@@ -5,8 +5,8 @@ import { CHAPTERS, TOPICS, ORDERED_TOPIC_IDS } from '../data/book/chapters-data.
 import { renderTopBar, renderBookSidebar, renderSearchModal } from './ui/shell.js';
 import { renderEbookView, bindEbookView, stepBookPage, clearBookReadTimer } from './ui/ebook-view.js';
 import { renderMcqView, bindMcqView, startMcqForChapter, startMcqForTopic, jumpToMcqById } from './ui/mcq-view.js';
-import { renderCodeView, bindCodeView } from './ui/code-view.js?v=10';
-import { renderMockExamView, bindMockExamView, stopMockExamTimer } from './ui/mock-exam-view.js?v=10';
+import { renderCodeView, bindCodeView } from './ui/code-view.js?v=11';
+import { renderMockExamView, bindMockExamView, stopMockExamTimer } from './ui/mock-exam-view.js?v=11';
 import { renderExtrasView, bindExtrasView } from './ui/extras-view.js';
 
 function isTypingTarget(el) {
